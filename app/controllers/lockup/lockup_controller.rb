@@ -2,10 +2,12 @@ module Lockup
   class LockupController < Lockup::ApplicationController
     CRAWLER_REGEX = /crawl|googlebot|slurp|spider|bingbot|tracker|click|parser|spider/
 
-    if self.respond_to?(:skip_before_action)
-      skip_before_action :check_for_lockup
-    else
-      skip_before_filter :check_for_lockup
+    if _process_action_callbacks.map {|c| c.filter if c.kind == :before }.include?(:check_for_lockup)
+      if self.respond_to?(:skip_before_action)
+        skip_before_action :check_for_lockup
+      else
+        skip_before_filter :check_for_lockup
+      end
     end
 
     def unlock
